@@ -68,7 +68,7 @@ def vm_install():
         ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         
         # Connect to the local port forward we set up earlier (2222 -> 22)
-        ssh.connect('127.0.0.1', port=2222, username='sansforensics', password='forensics', timeout=10)
+        ssh.connect('127.0.0.1', port=2222, username='sansforensics', password=os.environ.get('ARES_VM_PASSWORD'), timeout=10)
         
         command = "curl -fsSL https://raw.githubusercontent.com/teamdfir/protocol-sift/main/install.sh | bash"
         stdin, stdout, stderr = ssh.exec_command(command)
@@ -95,7 +95,7 @@ def vm_install():
             }), 500
             
     except paramiko.ssh_exception.AuthenticationException:
-         return jsonify({"status": "error", "message": "SSH Authentication failed. Is the password still 'forensics'?"}), 500
+         return jsonify({"status": "error", "message": "SSH Authentication failed. Check the ARES_VM_PASSWORD environment variable."}), 500
     except Exception as e:
          return jsonify({"status": "error", "message": f"SSH connection failed. Ensure the VM is fully booted: {str(e)}"}), 500
 
